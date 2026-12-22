@@ -173,6 +173,20 @@ class AudioEngine {
     this.noise({ duration: durationMs / 1000, from: 5000, to: 700, gain: 0.25, filter: 'bandpass', q: 0.8 });
   }
 
+  /** Warnton: eine Drohne lädt ihren Schuss. */
+  droneCharge(): void {
+    this.tone({ type: 'square', from: 320, to: 1250, duration: 1.1, gain: 0.09, attack: 0.05 });
+  }
+
+  droneShot(): void {
+    this.tone({ type: 'sawtooth', from: 900, to: 110, duration: 0.2, gain: 0.3 });
+  }
+
+  explosion(): void {
+    this.noise({ duration: 0.55, from: 2600, to: 90, gain: 0.8 });
+    this.tone({ type: 'sine', from: 130, to: 34, duration: 0.45, gain: 0.7 });
+  }
+
   countdown(step: number): void {
     if (step > 0) {
       this.tone({ type: 'square', from: 440, duration: 0.14, gain: 0.22 });

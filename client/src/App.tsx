@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { GameStage } from './components/GameStage.js';
 import { Lobby } from './components/Lobby.js';
 import { Scoreboard } from './components/Scoreboard.js';
+import { SoloGame } from './components/SoloGame.js';
 import { StartScreen } from './components/StartScreen.js';
 import { useCamera } from './hooks/useCamera.js';
 import { useSocket } from './hooks/useSocket.js';
@@ -15,6 +16,8 @@ export function App() {
   const { room, me, connected, notice, actions } = connection;
   const [manualSimulation, setManualSimulation] = useState(false);
   const [model, setModel] = useState<{ status: ModelStatus; attempt: number }>({ status: 'loading', attempt: 0 });
+
+  const [solo, setSolo] = useState(false);
 
   const inRoom = room !== null && me !== null;
   const wantsCamera = inRoom && !room.training && !manualSimulation;
@@ -44,7 +47,8 @@ export function App() {
 
   return (
     <>
-      {!inRoom && <StartScreen connected={connected} actions={actions} />}
+      {!inRoom && solo && <SoloGame onExit={() => setSolo(false)} />}
+      {!inRoom && !solo && <StartScreen connected={connected} actions={actions} onSolo={() => setSolo(true)} />}
       {inRoom && room.phase === 'LOBBY' && (
         <Lobby
           room={room}

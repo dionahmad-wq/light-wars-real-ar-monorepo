@@ -1,4 +1,4 @@
-import { Crosshair, LogIn, Plus, Target } from 'lucide-react';
+import { Crosshair, Drone, LogIn, Plus, Target } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import type { GameActions } from '../hooks/useSocket.js';
 import { MATCH_DURATIONS, RULES, type GameMode, type MatchDuration } from '../types/index.js';
@@ -25,7 +25,13 @@ function initialName(): string {
   }
 }
 
-export function StartScreen({ connected, actions }: { connected: boolean; actions: GameActions }) {
+interface StartScreenProps {
+  connected: boolean;
+  actions: GameActions;
+  onSolo: () => void;
+}
+
+export function StartScreen({ connected, actions, onSolo }: StartScreenProps) {
   const [name, setName] = useState(initialName);
   const [code, setCode] = useState(initialCode);
   const [invited] = useState(() => initialCode().length === 4);
@@ -144,9 +150,20 @@ export function StartScreen({ connected, actions }: { connected: boolean; action
         {invited ? createPanel : joinPanel}
       </div>
 
-      <button type="button" disabled={disabled} onClick={() => create(true)} className="btn btn-ghost">
-        <Target size={20} /> Allein gegen Bots trainieren
-      </button>
+      <section className="flex flex-col gap-4 rounded-lg bg-panel p-5 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 className="text-lg font-bold">Allein spielen</h2>
+          <p className="mt-1 max-w-prose text-sm text-fog">Drohnen fliegen durch dein Zimmer. Dreh dich um und hol sie vom Himmel.</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" onClick={onSolo} className="btn btn-primary grow">
+            <Drone size={20} /> Drohnenjagd
+          </button>
+          <button type="button" disabled={disabled} onClick={() => create(true)} className="btn btn-ghost grow">
+            <Target size={20} /> Gegen Bots
+          </button>
+        </div>
+      </section>
 
       <p aria-live="polite" className="min-h-6 text-center text-sm text-fog">
         {!connected && 'Verbinde mit dem Server … nach einer Pause kann das bis zu einer Minute dauern.'}

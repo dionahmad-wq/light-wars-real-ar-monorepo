@@ -1,5 +1,5 @@
-import { Camera, LogOut, Monitor, RotateCw, Shield, Skull, Zap } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { Camera, LogOut, Monitor, Skull } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useCombatFeedback } from '../hooks/useCombatFeedback.js';
 import { useNow } from '../hooks/useNow.js';
 import { LOCK_MAX_AGE_MS, usePersonDetector, type Lock } from '../hooks/usePersonDetector.js';
@@ -8,9 +8,10 @@ import { audio } from '../services/audioEngine.js';
 import type { FrameSource } from '../services/cvEngine.js';
 import { haptics } from '../services/haptics.js';
 import { COLOR_HEX, TEAM_HEX } from '../services/palette.js';
-import { RULES, WEAPONS, type HitEvent, type Player, type Room } from '../types/index.js';
+import { WEAPONS, type HitEvent, type Player, type Room } from '../types/index.js';
 import { Armory } from './Armory.js';
 import { CameraView } from './CameraView.js';
+import { CombatControls, VitalBars } from './CombatControls.js';
 import { HudCanvas } from './HudCanvas.js';
 import { MuteButton } from './MuteButton.js';
 import { SimulationView } from './SimulationView.js';
@@ -97,12 +98,6 @@ export function GameStage({ room, me, connection, stream, simulating, onToggleSi
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  /** pointerdown statt click: kein Warten auf das Loslassen des Daumens. */
-  const press = (action: () => void) => (e: PointerEvent) => {
-    e.preventDefault();
-    action();
-  };
-
   const countdown = room.phase === 'COUNTDOWN' ? Math.max(1, Math.ceil((room.phaseEndsAt - now) / 1000)) : null;
   useEffect(() => {
     if (countdown !== null) audio.countdown(countdown);
@@ -167,52 +162,16 @@ export function GameStage({ room, me, connection, stream, simulating, onToggleSi
 
         <div className="flex items-end justify-between gap-3">
           <Vitals me={me} now={now} />
-          <div className="flex items-end gap-3">
-            <div className="flex flex-col gap-3">
-              <button
-                type="button"
-                onPointerDown={press(useEmp)}
-                disabled={!playing || !me.alive}
-                aria-label={empWaitMs > 0 ? `EMP bereit in ${Math.ceil(empWaitMs / 1000)} Sekunden` : 'Flash-EMP auslösen'}
-                className={`relative grid size-16 place-items-center overflow-hidden rounded-full border-2 bg-ink/75 ${
-                  empWaitMs > 0 ? 'border-line text-fog' : 'border-[#19e3ff] text-[#19e3ff]'
-                }`}
-              >
-                <span
-                  className="absolute inset-x-0 bottom-0 bg-[#19e3ff]/20"
-                  style={{ height: `${100 - (empWaitMs / RULES.empCooldownMs) * 100}%` }}
-                />
-                {empWaitMs > 0 ? <span className="relative text-xl font-bold tabular-nums">{Math.ceil(empWaitMs / 1000)}</span> : <Zap className="relative" size={26} />}
-              </button>
-              <button
-                type="button"
-                onPointerDown={press(actions.reload)}
-                disabled={!playing || !me.alive || reloading || me.ammo === weapon.magazine}
-                aria-label="Nachladen"
-                className="grid size-16 place-items-center rounded-full border-2 border-line bg-ink/75 disabled:opacity-50"
-              >
-                <RotateCw size={24} className={reloading ? 'animate-spin' : ''} />
-              </button>
-            </div>
-            <button
-              type="button"
-              data-testid="fire"
-              onPointerDown={press(fire)}
-              disabled={!playing || !me.alive}
-              aria-label="Feuer"
-              className="grid size-32 touch-manipulation place-items-center rounded-full border-4 text-ink transition-transform active:scale-95 disabled:opacity-40"
-              style={{ borderColor: weapon.beamColor, backgroundColor: reloading ? 'rgb(10 13 11 / 0.8)' : weapon.beamColor }}
-            >
-              {reloading ? (
-                <span className="text-sm font-bold text-paper">Lädt nach</span>
-              ) : (
-                <span className="text-4xl leading-none font-bold tabular-nums" data-testid="ammo">
-                  {me.ammo}
-                  <span className="block text-center text-sm">von {weapon.magazine}</span>
-                </span>
-              )}
-            </button>
-          </div>
+          <CombatControls
+            weapon={weapon}
+            ammo={me.ammo}
+            reloading={reloading}
+            empWaitMs={empWaitMs}
+            enabled={playing && me.alive}
+            onFire={fire}
+            onReload={actions.reload}
+            onEmp={useEmp}
+          />
         </div>
       </div>
 
@@ -315,32 +274,7 @@ function Vitals({ me, now }: { me: Player; now: number }) {
         <span className="size-3.5 rounded-sm" style={{ backgroundColor: COLOR_HEX[me.color] }} />
         <span className="truncate">{protectedNow ? 'Spawn-Schutz' : me.name}</span>
       </p>
-      <Bar label="Schild" value={me.shield} max={RULES.maxShield} color="#19e3ff" />
-      <Bar label="Leben" value={me.hp} max={RULES.maxHp} color={me.hp > 30 ? '#f1f5ec' : '#ff3347'} />
-    </div>
-  );
-}
-
-function Bar({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
-  return (
-    <div className="mt-2">
-      <div className="flex items-end justify-between text-sm">
-        <span className="flex items-center gap-1 text-fog">
-          {label === 'Schild' && <Shield size={13} />}
-          {label}
-        </span>
-        <span className="text-lg leading-none font-bold tabular-nums">{value}</span>
-      </div>
-      <div
-        role="progressbar"
-        aria-label={label}
-        aria-valuenow={value}
-        aria-valuemin={0}
-        aria-valuemax={max}
-        className="mt-1 h-2 overflow-hidden rounded-xs bg-line"
-      >
-        <div className="h-full transition-[width] duration-150" style={{ width: `${(value / max) * 100}%`, backgroundColor: color }} />
-      </div>
+      <VitalBars hp={me.hp} shield={me.shield} />
     </div>
   );
 }

@@ -6,9 +6,11 @@ interface ArmoryProps {
   onSelect: (weapon: WeaponId) => void;
   /** Kompakte Reihe für den Respawn-Bildschirm. */
   compact?: boolean;
+  /** Solo-Modus: Die Drohnenmitte ersetzt den Kopf. */
+  solo?: boolean;
 }
 
-export function Armory({ selected, onSelect, compact = false }: ArmoryProps) {
+export function Armory({ selected, onSelect, compact = false, solo = false }: ArmoryProps) {
   return (
     <div role="group" aria-label="Waffe wählen" className={compact ? 'grid grid-cols-3 gap-2' : 'grid gap-3 sm:grid-cols-3'}>
       {WEAPON_IDS.map((id) => {
@@ -32,7 +34,7 @@ export function Armory({ selected, onSelect, compact = false }: ArmoryProps) {
                 <span className="block text-sm text-fog">{w.tagline}</span>
                 <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-sm tabular-nums">
                   <Stat label="Schaden" value={`${w.damage}`} />
-                  <Stat label="Kopf" value={`${damageFor(w.damage, true)}`} />
+                  <Stat label={solo ? 'Mitte' : 'Kopf'} value={`${damageFor(w.damage, true)}`} />
                   <Stat label="Magazin" value={`${w.magazine}`} />
                   <Stat label="Feuerpause" value={`${seconds(w.cooldownMs, 2)} s`} />
                   <Stat label="Nachladen" value={`${seconds(w.reloadMs, 1)} s`} />
@@ -42,7 +44,7 @@ export function Armory({ selected, onSelect, compact = false }: ArmoryProps) {
           </button>
         );
       })}
-      {!compact && (
+      {!compact && !solo && (
         <p className="text-sm text-fog sm:col-span-3">
           Dazu trägt jeder einen Flash-EMP: blendet das Ziel {seconds(RULES.empDurationMs, 1)} s lang, danach{' '}
           {RULES.empCooldownMs / 1000} s Pause.

@@ -46,12 +46,25 @@ export function renderHud(
     const toScreen = coverTransform(fresh, width, height);
     fresh.targets.forEach((t, i) => drawTarget(ctx, t, toScreen(t.box), i === fresh.lockIndex));
   }
+  const locked = fresh?.targets[fresh.lockIndex];
+  const lockColor = locked?.status === 'enemy' ? targetColor(locked) : null;
+  drawCombatEffects(ctx, width, height, effects, now, lockColor, fresh?.lock?.headshot ?? false);
+}
+
+/** Strahlen, Fadenkreuz und Hitmarker; auch vom Solo-Modus benutzt. */
+export function drawCombatEffects(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  effects: HudEffects,
+  now: number,
+  lockColor: string | null,
+  critical: boolean,
+): void {
   effects.shots = effects.shots.filter((s) => now - s.at < SHOT_MS[s.weapon]);
   effects.hits = effects.hits.filter((h) => now - h.at < HIT_MS);
   for (const s of effects.shots) drawShot(ctx, s, width, height, (now - s.at) / SHOT_MS[s.weapon]);
-
-  const locked = fresh?.targets[fresh.lockIndex];
-  drawCrosshair(ctx, width / 2, height / 2, locked, fresh?.lock?.headshot ?? false);
+  drawCrosshair(ctx, width / 2, height / 2, lockColor, critical);
   effects.hits.forEach((h) => drawHit(ctx, h, width / 2, height / 2, (now - h.at) / HIT_MS));
 }
 
@@ -100,10 +113,10 @@ function drawTarget(ctx: CanvasRenderingContext2D, target: Target, box: Box, loc
   ctx.restore();
 }
 
-function drawCrosshair(ctx: CanvasRenderingContext2D, x: number, y: number, target: Target | undefined, headshot: boolean): void {
-  const locked = target?.status === 'enemy';
+function drawCrosshair(ctx: CanvasRenderingContext2D, x: number, y: number, lockColor: string | null, headshot: boolean): void {
+  const locked = lockColor !== null;
   const gap = locked ? 9 : 15;
-  const color = locked ? (headshot ? '#d8ff3e' : targetColor(target)) : '#ffffff';
+  const color = locked && headshot ? '#d8ff3e' : (lockColor ?? '#ffffff');
   ctx.save();
   for (const [stroke, lineWidth] of [
     ['rgba(0,0,0,0.7)', 5],

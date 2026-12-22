@@ -5,7 +5,8 @@ Online-Lasertag im Browser: Die Handykamera erkennt echte Personen, die Shirtfar
 - **Räume** mit 4-stelligem Code oder Link (`?room=XXXX`), bis zu 6 Spieler
 - **Modi**: Jeder gegen jeden oder Rot gegen Blau (3v3), 2, 3 oder 5 Minuten
 - **Drei Waffen** plus Flash-EMP
-- **Desktop-Simulation** ohne Kamera und Solo-Training gegen Bots
+- **Drohnenjagd** für einen Spieler: Drohnen fliegen im Kamerabild durchs Zimmer
+- **Desktop-Simulation** ohne Kamera und Training gegen Bots
 
 ## Starten
 
@@ -64,6 +65,16 @@ Die angezeigte `https://`-Adresse auf allen Handys öffnen. Ein Tunnel genügt, 
 | Rail Beam | 75 | 1400 ms | 3 | 2,4 s |
 | Flash-EMP | blendet 2,5 s | 25 s | – | – |
 
+## Drohnenjagd (Solo)
+
+Der Solo-Modus läuft komplett im Browser, ohne Raum, Server oder KI-Modell. Der Bewegungssensor bestimmt die Blickrichtung: Drohnen bleiben an ihrem Platz im Raum, während man sich dreht. Ohne Sensor zielt man per Maus oder Wischen, ohne Kamera in einem virtuellen Raum.
+
+- Wellen werden größer und kommen nach und nach von allen Seiten; jede fünfte bringt einen Boss.
+- Rot leuchtende Drohnen feuern nach 1,3 s. Ein Treffer bricht den Angriff ab.
+- Treffer in die Mitte zählen 1,5-fach. Nach jeder Welle gibt es 30 Leben zurück.
+- Der Rekord wird auf dem Gerät gespeichert.
+- Drohnen kennen keine Wände oder Möbel und fliegen deshalb auch davor.
+
 ## Deployment
 
 ### 1. Server auf Render
@@ -83,6 +94,8 @@ Im kostenlosen Tarif schläft der Server nach einer Pause ein. Die erste Verbind
 ### 3. Zugriff einschränken
 
 In Render `CLIENT_ORIGIN` auf die Vercel-Adresse setzen, zum Beispiel `https://light-wars-real-ar.vercel.app`.
+
+Alternativ genügt ein einzelner Render-Dienst ohne Vercel: **New → Web Service**, Build Command `npm ci --include=dev && npm run build`, Start Command `npm start`. Der Server liefert den Client dann selbst aus. So läuft <https://light-wars-real-ar.onrender.com>.
 
 ## Aufbau
 
