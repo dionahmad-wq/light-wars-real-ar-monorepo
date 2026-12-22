@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Chakra Petch', ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #0a0d0b;
+  --color-panel: #131814;
+  --color-panel-2: #1c231d;
+  --color-line: #2e382f;
+  --color-fog: #a4b0a2;
+  --color-paper: #f1f5ec;
+  --color-volt: #d8ff3e;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-volt);
+  outline-offset: 3px;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 font-semibold transition-colors disabled:opacity-45;
+  }
+  .btn-primary {
+    @apply bg-volt text-ink hover:bg-paper;
+  }
+  .btn-ghost {
+    @apply border border-line bg-panel text-paper hover:border-fog;
+  }
+  .hud-icon {
+    @apply grid size-11 place-items-center rounded-md bg-ink/65 text-paper;
+  }
+  .game-surface {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .safe-pad {
+    padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
+      max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  }
+}
+
+@keyframes vignette {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes count-pop {
+  from {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+}
+/* Ein einzelner Blitz, der ausklingt. Bewusst kein Stroboskop (Epilepsie-Risiko). */
+@keyframes emp-flash {
+  0% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes emp-bars {
+  from {
+    background-position-y: 0;
+  }
+  to {
+    background-position-y: 320px;
+  }
+}
+
+.fx-vignette {
+  animation: vignette 0.65s ease-out forwards;
+}
+.fx-count {
+  animation: count-pop 0.95s ease-out both;
+}
+.fx-emp-flash {
+  animation: emp-flash linear forwards;
+}
+.fx-emp-bars {
+  background: repeating-linear-gradient(
+    0deg,
+    rgb(25 227 255 / 0.5) 0 7px,
+    transparent 7px 31px,
+    rgb(255 51 71 / 0.45) 31px 36px,
+    rgb(10 13 11 / 0.8) 36px 58px,
+    transparent 58px 80px
+  );
+  animation: emp-bars 1.6s steps(20) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-emp-bars,
+  .fx-count {
+    animation: none;
+  }
+}

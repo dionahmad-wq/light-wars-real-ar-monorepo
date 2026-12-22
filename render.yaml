@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: light-wars-real-ar-server
+    runtime: node
+    plan: free
+    region: frankfurt
+    # Kein rootDir: Der Server nutzt die gemeinsamen Typen aus client/src/types.
+    buildCommand: npm ci --include=dev && npm run build -w server
+    startCommand: npm run start -w server
+    healthCheckPath: /health
+    # Räume liegen im Arbeitsspeicher: nicht auf mehrere Instanzen skalieren.
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Vercel-Adresse, z. B. https://light-wars-real-ar.vercel.app (mehrere mit Komma trennen)
+      - key: CLIENT_ORIGIN
+        sync: false
